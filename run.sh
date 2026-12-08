@@ -13,7 +13,7 @@ compile(){
 }
 
 run(){
-    ./a.out && rm a.out
+    VK_ADD_LAYER_PATH="$PWD/external/lib" ./a.out && rm a.out
 }
 
 gen_cdb(){
@@ -47,6 +47,14 @@ download_deps(){
     curl -Ls "$(curl -s https://api.github.com/repos/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/releases/latest | jq -r .tarball_url)" -o VMA.tar.gz
     cd "$(head -n 1 <<< "$(tar -xzvf VMA.tar.gz)")"
     mv include/vk_mem_alloc.h ../../external/include/VulkanMemoryAllocator
+    cd $repo_root
+    rm -rf tmp
+
+    #VVL
+    mkdir tmp && cd tmp
+    curl -Ls "$(curl -s https://api.github.com/repos/KhronosGroup/Vulkan-ValidationLayers/releases/tags/nightly | jq -r '.assets[] | select(.name == "Validation_Layers_Linux_64.tar.gz") | .browser_download_url')" -o VVL.tar.gz
+    tar -xzf VVL.tar.gz && rm VVL.tar.gz
+    mv * ../external/lib
     cd $repo_root
     rm -rf tmp
 }
