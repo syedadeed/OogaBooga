@@ -1,0 +1,47 @@
+https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/00_Setup/00_Base_code.html
+GLFW
+vulkan-headers
+VMA
+slangc
+
+source ~/Downloads/vulkanSDK/default/setup-env.sh
+https://github.com/KhronosGroup/vulkan-headers
+    you dont need volk if you are using vk::raii::*
+SDL/GLFW -> platform layer
+VOLK -> vulkan function loader
+VMA -> simplifies dealing with memory allocations
+validation layers -> for debug and error checking
+slangc -> slang to spir V compiler
+https://docs.vulkan.org/tutorial/latest/01_Overview.html
+
+Instance -> physical device -> logical device -> queue family -> window surface -> swapchain(continaing N vkimages)
+Dynamic rendering(allows for inline defining the vkimageview set that would be used for rendering)
+Graphics pipline via vkPipeline (defines the full configurable render pipeline since there is no global object like in OpenGL in vulkan)
+    the object itself is mostly immutable with just a few dynamically mutable fields like the viewport size and stuff like that
+
+a queue is used to store command buffers which is then picked up by the gpu for execution
+    command buffers on the same queue begin their execution in the same relative order of their submission to the queue but they can complete asynchronously
+    only one thread should access a queue at a time
+each queue supports a specific set of properties, these properties dictate wether or not a command is allowed to be put on a specific queue or not
+a queue family groups together queues with the same set of properties
+
+you can have multiple frames being rendered on the gpu and is set via MAX_FRAMES_IN_FLIGHT use 2 if you wanna go overkill like AAA or 1 if you wanna keep yourself sane
+The swapchain contains N vkimages usually 3 if MAX_FRAMES_IN_FLIGHT is 2 or 2 if MAX_FRAMES_IN_FLIGHT is 1
+    the raw data from the vkimage is displayed to the screen
+
+RenderGraph..?
+vkGraphics* is the core pipline bs while vkRender* is for the vkimage bundle
+
+operations in vulkan need to be submitted to a queue, for this the operation first needs to be recorded in a command buffer
+usually you should group all your operations into a single command buffer cuz submitting a command buffer is costly, multiple command buffers are used typically only in multi threaded applications
+if MAX_FRAMES_IN_FLIGHT is set to 1 and its a typical single threaded application just have three swapchain images
+    one image would be locked by the display while its in process of showing it
+    nd the other image would be in graphics pipline being rendered
+    and the last image would be queried up by the cpu for creating its command buffer which will be sent to gpu as soon as its done processing its current frame
+and just have two command buffers as well
+    one command buffer which would be in use by the gpu for rendering current frame in gpu
+    nd the other command buffer would be used by cpu to fill it up with all the operations
+    nd just cycle between these two instead of allocations at each frame
+a command buffer is created from a command pool(a command pool gets associated with a queue family)
+
+btw MAX_FRAMES_IN_FLIGHT is not a vulkan construct you just define it in cpp, its a convention which is used to define how many frames you are willing to allow to be processed simultaneously in the gpu
