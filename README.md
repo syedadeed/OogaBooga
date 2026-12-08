@@ -11,6 +11,7 @@ The name says it all: this is a playground for figuring out how Vulkan actually 
 | **Vulkan cpp module** (`vk::raii::*`) | C++ bindings for Vulkan. RAII handles mean no manual `volk` loader needed. |
 | **GLFW** | Window creation and platform/input layer. |
 | **VMA** (VulkanMemoryAllocator) | Simplifies device memory allocation. |
+| **Vulkan Validation Layers** (VVL) | Debug and error checking. Loaded from `external/lib` via `VK_ADD_LAYER_PATH`. |
 | **slangc** | Compiles Slang shaders to SPIR-V. |
 
 Dependencies are vendored into `external/` (`include/` + `lib/`) so the build has no system-wide Vulkan install requirement beyond a driver.
@@ -21,10 +22,10 @@ Dependencies are vendored into `external/` (`include/` + `lib/`) so the build ha
 .
 ├── main.cpp              # entry point
 ├── run.sh                # build / run / dependency helper
-├── compile_commands.json # clangd / language server database
+├── compile_commands.json # generated clangd / language server database
 ├── external/
 │   ├── include/          # Vulkan-Headers, GLFW, VMA
-│   └── lib/              # libglfw3.a
+│   └── lib/              # libglfw3.a + Vulkan Validation Layers
 └── notes.txt             # working notes on Vulkan concepts
 ```
 
@@ -33,20 +34,21 @@ Dependencies are vendored into `external/` (`include/` + `lib/`) so the build ha
 - `clang++` with C++23 module support (`-fmodules-driver`)
 - `libc++`
 - Vulkan drivers
-- `git`, `curl`, `jq`, `cmake`, `make` (only for fetching dependencies)
+- `git`, `curl`, `jq`, `tar`, `cmake`, `make` (only for fetching dependencies)
 
 ## Usage
 
 `run.sh` is the single entry point:
 
 ```bash
-./run.sh -i   # download & vendor dependencies (Vulkan-Headers, GLFW, VMA)
-./run.sh -c   # compile only
+./run.sh -i   # download & vendor dependencies (Vulkan-Headers, GLFW, VMA, VVL)
+./run.sh -c   # compile only (leaves a.out in the project root)
 ./run.sh -r   # compile and run (default)
 ./run.sh -b   # regenerate compile_commands.json via bear
 ```
 
-Compilation produces `a.out` in the project root; `-r` runs and removes it afterwards.
+Compilation produces `a.out` in the project root. `-r` runs it with
+`VK_ADD_LAYER_PATH` pointing at `external/lib` (for the vendored validation layers).
 
 ## Status
 
@@ -56,6 +58,6 @@ swapchain → dynamic rendering → graphics pipeline.
 
 See `notes.txt` for concept notes and `run.sh` for the exact build flags.
 
-Works on my machine(archlinux+wayland), if you have a different stack change stuff accordingly.
+Works on my machine (Arch Linux + Wayland); if you have a different stack, change things accordingly.
 
-Use clice when for the lsp(the current release has a bug use the latest pre-release).
+Use `clice` for the LSP (the current release has a bug; use the latest pre-release).
