@@ -55,3 +55,7 @@ roadmap follows the tutorial: instance → physical/logical device → queues �
 swapchain → dynamic rendering → graphics pipeline.
 
 See `notes.txt` for concept notes and `run.sh` for the exact build flags.
+
+Works on my machine(archlinux+wayland), if you have a different stack change stuff accordingly.
+
+Use clice when for the lsp(the current release has a bug use the latest pre-release).
