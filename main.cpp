@@ -74,13 +74,13 @@ class HelloTriangleApplication{
             auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns all instance level extensions implemented by the vulkan driver
 
             for(auto& requiredExtension: std::span(requiredExtensions, requiredExtensionsCount)){
-                auto not_found = std::ranges::none_of(
+                auto notFound = std::ranges::none_of(
                         supportedExtensions,
                         [requiredExtension](auto& supportedExtension){
                             return std::strcmp(supportedExtension.extensionName, requiredExtension) == 0;
                         }
                     );
-                if(not_found){
+                if(notFound){
                     throw std::runtime_error("Required WSI instance level extension not supported: " + std::string(requiredExtension));
                 }
             }
