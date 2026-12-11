@@ -1,3 +1,5 @@
+//https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/00_Setup/02_Validation_layers.html
+
 import std;
 import vulkan;
 
@@ -33,6 +35,8 @@ class HelloTriangleApplication{
     private:
         GlfwGuard glfwGuard;
         GLFWwindow *window = nullptr;
+        vk::raii::Context context;
+        vk::raii::Instance instance = nullptr;
 
         void initWindow(){
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -41,7 +45,7 @@ class HelloTriangleApplication{
         }
 
         void initVulkan(){
-
+            createInstance();
         }
 
         void mainLoop(){
@@ -52,6 +56,43 @@ class HelloTriangleApplication{
 
         void cleanup(){
 
+        }
+
+        void createInstance(){
+            vk::ApplicationInfo appInfo{
+                .pApplicationName = "Fuck",
+                .applicationVersion = vk::makeApiVersion(0, 1, 0, 0),
+                .pEngineName = "No Engine", //This is about specifying if you are using engines like unity/unreal so driver can perform extra optimizations accordingly
+                .engineVersion = vk::makeApiVersion(0, 1, 0, 0),
+                .apiVersion = vk::ApiVersion14
+            };
+
+            std::uint32_t requiredExtensionsCount = 0;
+            auto requiredExtensions = glfwGetRequiredInstanceExtensions(&requiredExtensionsCount); //Just provides official instance levele vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
+
+            //Checking if the vulkan driver has implemented the extensions present in requiredExtensions
+            auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns all instance level extensions implemented by the vulkan driver
+
+            for(auto& requiredExtension: std::span(requiredExtensions, requiredExtensionsCount)){
+                auto not_found = std::ranges::none_of(
+                        supportedExtensions,
+                        [requiredExtension](auto& supportedExtension){
+                            return std::strcmp(supportedExtension.extensionName, requiredExtension) == 0;
+                        }
+                    );
+                if(not_found){
+                    throw std::runtime_error("Required WSI instance level extension not supported: " + std::string(requiredExtension));
+                }
+            }
+
+            //TODO: Add validation layers as well
+            vk::InstanceCreateInfo instanceInfo{
+                .pApplicationInfo = &appInfo,
+                .enabledExtensionCount = requiredExtensionsCount,
+                .ppEnabledExtensionNames = requiredExtensions
+            };
+
+            instance = vk::raii::Instance(context, instanceInfo);
         }
 };
 
