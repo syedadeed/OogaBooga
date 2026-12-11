@@ -1,4 +1,3 @@
-https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/00_Setup/01_Instance.html
 GLFW
 vulkan-headers
 VMA
