@@ -93,7 +93,7 @@ class HelloTriangleApplication{
                 }
             }
 
-            const std::vector<char const*> requiredLayers = {"VK_LAYER_KHRONOS_validation"};
+            const std::vector<char const*> requiredLayers = debugMode ? std::vector<const char*>{"VK_LAYER_KHRONOS_validation"} : std::vector<const char*>{};
 
             //Checking if the vulkan driver has implemented the layers present in requiredLayers
             auto supportedLayers = context.enumerateInstanceLayerProperties(); //returns all instance level layers whose implementation exists on the system
