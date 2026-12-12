@@ -1,4 +1,4 @@
-//https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/00_Setup/02_Validation_layers.html
+//https://docs.vulkan.org/tutorial/latest/03_Drawing_a_triangle/00_Setup/03_Physical_devices_and_queue_families.html
 
 import std;
 import vulkan;
@@ -10,6 +10,7 @@ extern "C" vk::Result glfwCreateWindowSurface(vk::Instance instance, GLFWwindow*
 
 std::uint32_t WIDTH  = 800;
 std::uint32_t HEIGHT = 600;
+bool debugMode = true;
 
 class GlfwGuard{
     public:
@@ -37,6 +38,7 @@ class HelloTriangleApplication{
         GLFWwindow *window = nullptr;
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
+        vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr; //PS: you can have as many debugMessengers as you want
 
         void initWindow(){
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -46,6 +48,7 @@ class HelloTriangleApplication{
 
         void initVulkan(){
             createInstance();
+            setupDebugMessenger();
         }
 
         void mainLoop(){
@@ -67,13 +70,18 @@ class HelloTriangleApplication{
                 .apiVersion = vk::ApiVersion14
             };
 
-            std::uint32_t requiredExtensionsCount = 0;
-            auto requiredExtensions = glfwGetRequiredInstanceExtensions(&requiredExtensionsCount); //Just provides official instance levele vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
+            std::uint32_t requiredWSIExtensionsCount = 0;
+            auto requiredWSIExtensions = glfwGetRequiredInstanceExtensions(&requiredWSIExtensionsCount); //Just provides official instance level vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
 
+            std::vector requiredExtensions(requiredWSIExtensions, requiredWSIExtensions + requiredWSIExtensionsCount);
+            if(debugMode){
+                requiredExtensions.push_back(vk::EXTDebugUtilsExtensionName);
+            }
+            
             //Checking if the vulkan driver has implemented the extensions present in requiredExtensions
             auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns all instance level extensions implemented by the vulkan driver
 
-            for(auto& requiredExtension: std::span(requiredExtensions, requiredExtensionsCount)){
+            for(auto& requiredExtension: requiredExtensions){
                 auto notFound = std::ranges::none_of(
                         supportedExtensions,
                         [requiredExtension](auto& supportedExtension){
@@ -81,18 +89,72 @@ class HelloTriangleApplication{
                         }
                     );
                 if(notFound){
-                    throw std::runtime_error("Required WSI instance level extension not supported: " + std::string(requiredExtension));
+                    throw std::runtime_error("Required instance level extension not supported: " + std::string(requiredExtension));
                 }
             }
 
-            //TODO: Add validation layers as well
+            const std::vector<char const*> requiredLayers = {"VK_LAYER_KHRONOS_validation"};
+
+            //Checking if the vulkan driver has implemented the layers present in requiredLayers
+            auto supportedLayers = context.enumerateInstanceLayerProperties(); //returns all instance level layers whose implementation exists on the system
+
+            for(auto& requiredLayer: requiredLayers){
+                auto notFound = std::ranges::none_of(
+                        supportedLayers,
+                        [requiredLayer](auto& supportedLayer){
+                            return std::strcmp(supportedLayer.layerName, requiredLayer) == 0;
+                        }
+                    );
+                if(notFound){
+                    throw std::runtime_error("Required instance level layer not supported: " + std::string(requiredLayer));
+                }
+            }
+
             vk::InstanceCreateInfo instanceInfo{
                 .pApplicationInfo = &appInfo,
-                .enabledExtensionCount = requiredExtensionsCount,
-                .ppEnabledExtensionNames = requiredExtensions
+                .enabledLayerCount = debugMode ? static_cast<std::uint32_t>(requiredLayers.size()) : 0,
+                .ppEnabledLayerNames = debugMode ? requiredLayers.data() : nullptr,
+                .enabledExtensionCount = static_cast<std::uint32_t>(requiredExtensions.size()),
+                .ppEnabledExtensionNames = requiredExtensions.data()
             };
 
             instance = vk::raii::Instance(context, instanceInfo);
+        }
+
+        void setupDebugMessenger(){
+            if(!debugMode) return;
+
+            //eInfo and eVerbose has been left out
+            vk::DebugUtilsMessageSeverityFlagsEXT severityFlags(
+                vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning |
+                vk::DebugUtilsMessageSeverityFlagBitsEXT::eError);
+
+            //No message type has been left out
+            vk::DebugUtilsMessageTypeFlagsEXT messageTypeFlags(
+                vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral |
+                vk::DebugUtilsMessageTypeFlagBitsEXT::ePerformance |
+                vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation);
+
+            //PS: you can set pUserData to this so that the debugCallback func can have access to members of this class
+            vk::DebugUtilsMessengerCreateInfoEXT debugUtilsMessengerInfo{
+                .messageSeverity = severityFlags,
+                .messageType = messageTypeFlags,
+                .pfnUserCallback = &debugCallback,
+            };
+
+            debugMessenger = instance.createDebugUtilsMessengerEXT(debugUtilsMessengerInfo);
+        }
+
+        //The function needs to be static cuz non static member functions have an implicit first param as `this`, if the function were non static it would fuck up the callback func signature
+        //The return value dictates wether the vulkan call which lead to the calling of the callback should be aborted(typically always return vk::False here)
+        static vk::Bool32 debugCallback(
+                vk::DebugUtilsMessageSeverityFlagBitsEXT severity,
+                vk::DebugUtilsMessageTypeFlagsEXT type,
+                const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData,
+                void* pUserData)
+        {
+            std::println(std::cerr, "[Vulkan {}] {}", vk::to_string(type), pCallbackData->pMessage);
+            return vk::False;
         }
 };
 
