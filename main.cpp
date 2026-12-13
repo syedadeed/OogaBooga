@@ -79,7 +79,7 @@ class HelloTriangleApplication{
             }
             
             //Checking if the vulkan driver has implemented the extensions present in requiredExtensions
-            auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns all instance level extensions implemented by the vulkan driver
+            auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns union of all instance level extensions implemented by vulkan loader and all vulkan icds present on the system
 
             for(auto& requiredExtension: requiredExtensions){
                 auto notFound = std::ranges::none_of(

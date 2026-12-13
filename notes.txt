@@ -1,3 +1,21 @@
+deps
+    GLFW
+    slangc
+    KhronosGroup/Vulkan-Headers
+    KhronosGroup/Vulkan-Loader
+    KhronosGroup/Vulkan-ValidationLayers
+    VMA
+
+future additions
+    KhronosGroup/Vulkan-Profiles -> provides standardized vulkan profiles for logical device
+
+    shader-slang/slang -> for runtime compilation
+
+    KhronosGroup/SPIRV-Reflect -> getting info out of spirv like objects and stuff yk
+    KhronosGroup/SPIRV-Tools -> optimizing spirv at runtime
+
+    LunarG/gfxreconstruct -> allows for gpu api call dump and replay
+
 GLFW
 vulkan-headers
 VMA
@@ -44,3 +62,22 @@ and just have two command buffers as well
 a command buffer is created from a command pool(a command pool gets associated with a queue family)
 
 btw MAX_FRAMES_IN_FLIGHT is not a vulkan construct you just define it in cpp, its a convention which is used to define how many frames you are willing to allow to be processed simultaneously in the gpu
+
+assume icd1 has the following instance level extensions -> A B C
+assume icd2 has the following instance level extensions -> B D
+the loader itself implements the following instance level extensions -> G
+context.enumerateInstanceExtensionProperties() will return the following list -> A B C D G
+assume you choose the following instance level extensions -> A B C D
+now when create instance is called the vulkan loader invokes creates instance on all icds(irrespective of your extension choice btw)
+    icd1's create Instance call would have just A B C
+    icd2's create Instance call would have just B D
+
+lets take a simple example
+I only choose A as my instance level extension and create an instance
+icd1 supports A
+icd2 doesnt
+then later i choose to use icd2 alone
+NOTE: instance level extensions adds instance leve functionality or/and physical device level functionality
+in case i invoke a functionality of from A which is instance level functionality the loader just routes that call to icd1 since both icds were asked to initialize an instance
+if the its a physical device level functionality and obv ill give it my icd2 physical device
+the loader would either try to emulate and if it fails then icd2 just goes Undefined behaviour bitch
