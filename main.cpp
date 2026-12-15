@@ -36,9 +36,11 @@ class HelloTriangleApplication{
     private:
         GlfwGuard glfwGuard;
         GLFWwindow *window = nullptr;
+        uint32_t apiVersion = vk::ApiVersion14;
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr; //PS: you can have as many debugMessengers as you want
+        vk::raii::PhysicalDevice physicalDevice = nullptr;
 
         void initWindow(){
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -49,6 +51,7 @@ class HelloTriangleApplication{
         void initVulkan(){
             createInstance();
             setupDebugMessenger();
+            pickPhysicalDevice();
         }
 
         void mainLoop(){
@@ -67,7 +70,7 @@ class HelloTriangleApplication{
                 .applicationVersion = vk::makeApiVersion(0, 1, 0, 0),
                 .pEngineName = "No Engine", //This is about specifying if you are using engines like unity/unreal so driver can perform extra optimizations accordingly
                 .engineVersion = vk::makeApiVersion(0, 1, 0, 0),
-                .apiVersion = vk::ApiVersion14
+                .apiVersion = apiVersion
             };
 
             std::uint32_t requiredWSIExtensionsCount = 0;
@@ -112,8 +115,8 @@ class HelloTriangleApplication{
 
             vk::InstanceCreateInfo instanceInfo{
                 .pApplicationInfo = &appInfo,
-                .enabledLayerCount = debugMode ? static_cast<std::uint32_t>(requiredLayers.size()) : 0,
-                .ppEnabledLayerNames = debugMode ? requiredLayers.data() : nullptr,
+                .enabledLayerCount = static_cast<std::uint32_t>(requiredLayers.size()),
+                .ppEnabledLayerNames = requiredLayers.data(),
                 .enabledExtensionCount = static_cast<std::uint32_t>(requiredExtensions.size()),
                 .ppEnabledExtensionNames = requiredExtensions.data()
             };
@@ -143,6 +146,69 @@ class HelloTriangleApplication{
             };
 
             debugMessenger = instance.createDebugUtilsMessengerEXT(debugUtilsMessengerInfo);
+        }
+
+        void pickPhysicalDevice(){
+            auto physicalDevices = instance.enumeratePhysicalDevices();
+            if(physicalDevices.empty()){
+                throw std::runtime_error("No GPUs with vulkan support");
+            }
+
+            for(auto [i, pd]: std::views::enumerate(physicalDevices)){
+                std::println("{}: {}", i, pd.getProperties().deviceName.data());
+            }
+            std::print("Which Gpu you wanna pick: ");
+            std::size_t pdIdx; std::cin >> pdIdx; //TODO: Waiting for cpp29 std::scan to fix this bs
+
+            if (isDeviceSuitable(physicalDevices.at(pdIdx)) == false){
+                throw std::runtime_error("GPU is not good enough fuck off :)");
+            }
+
+            physicalDevice = physicalDevices.at(pdIdx);
+        }
+
+        bool isDeviceSuitable(vk::raii::PhysicalDevice& pd){
+            //VkPhysicalDeviceProperties is pre 1.1 era struct, the modern replacement is VkPhysicalDeviceProperties2 which has pnext and stype fields, similar story for VkPhysicalDevicefeatures, VkQueueFamilyProperties
+
+            bool supportsVulkan14 = pd.getProperties().apiVersion >= apiVersion;
+
+            //PS: Any family supporting graphics or compute implicitly supports transfer operations
+            bool supportsGraphics = std::ranges::any_of(
+                    pd.getQueueFamilyProperties(),
+                    [](auto& qfp){
+                        return (qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{};
+                    }
+                );
+
+            const std::vector<char const*> requiredExtensions = {vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
+
+            //Checking if the vulkan icd has implemented the extensions present in requiredExtensions
+            auto supportedExtensions = pd.enumerateDeviceExtensionProperties();
+
+            bool supportsRequiredExtensions = true;
+            for(auto& requiredExtension: requiredExtensions){
+                auto notFound = std::ranges::none_of(
+                        supportedExtensions,
+                        [requiredExtension](auto& supportedExtension){
+                            return std::strcmp(supportedExtension.extensionName, requiredExtension) == 0;
+                        }
+                    );
+                if(notFound){
+                    supportsRequiredExtensions = false;
+                    break;
+                }
+            }
+
+            auto features = pd.getFeatures2<vk::PhysicalDeviceFeatures2,
+                 vk::PhysicalDeviceVulkan11Features,
+                 vk::PhysicalDeviceVulkan13Features,
+                 vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>(); //Extended dynamic state was promoted to Vulkan 1.3 core but Khronos kept the original *EXT struct instead of adding the flag to PhysicalDeviceVulkan13Features.
+            
+            bool supportsRequiredFeatures = features.get<vk::PhysicalDeviceVulkan11Features>().shaderDrawParameters && //Allows for exposing built-in draw metadata variables inside shaders
+                features.get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering &&
+                features.get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>().extendedDynamicState; //Allows for a few more fields from pipeline object to be mutable
+
+            return supportsVulkan14 && supportsGraphics && supportsRequiredExtensions && supportsRequiredFeatures;
         }
 
         //The function needs to be static cuz non static member functions have an implicit first param as `this`, if the function were non static it would fuck up the callback func signature
