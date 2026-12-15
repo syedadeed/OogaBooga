@@ -36,6 +36,8 @@ Dynamic rendering(allows for inline defining the vkimageview set that would be u
 Graphics pipline via vkPipeline (defines the full configurable render pipeline since there is no global object like in OpenGL in vulkan)
     the object itself is mostly immutable with just a few dynamically mutable fields like the viewport size and stuff like that
 
+[Correction] -> if a queue is present in a particular family it can not be any other family even if it might satisfy the property set of that family
+                So in some sense queue families arent just a soft construct grouping queues its an actual entity
 a queue is used to store command buffers which is then picked up by the gpu for execution
     command buffers on the same queue begin their execution in the same relative order of their submission to the queue but they can complete asynchronously
     only one thread should access a queue at a time
@@ -81,3 +83,7 @@ NOTE: instance level extensions adds instance leve functionality or/and physical
 in case i invoke a functionality of from A which is instance level functionality the loader just routes that call to icd1 since both icds were asked to initialize an instance
 if the its a physical device level functionality and obv ill give it my icd2 physical device
 the loader would either try to emulate and if it fails then icd2 just goes Undefined behaviour bitch
+
+Physical device "features"
+The features of a physical device are basically features you specify when getting a logical device from the physical device
+Features vs Extensions -> Extensions add new api surface in some sense while a feature is more like a binary switch for a capablity that already exists in the gpu
