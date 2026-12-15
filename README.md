@@ -12,7 +12,7 @@ The name says it all: this is a playground for figuring out how Vulkan actually 
 | **GLFW** | Window creation and platform/input layer. |
 | **VMA** (VulkanMemoryAllocator) | Simplifies device memory allocation. |
 | **Vulkan Validation Layers** (VVL) | Debug and error checking. Loaded from `external/lib` via `VK_ADD_LAYER_PATH`. |
-| **slangc** | Compiles Slang shaders to SPIR-V. |
+| **slangc** | Compiles Slang shaders to SPIR-V (planned, not wired up yet). |
 
 Dependencies are vendored into `external/` (`include/` + `lib/`) so the build has no system-wide Vulkan install requirement beyond a driver.
 
@@ -28,6 +28,8 @@ Dependencies are vendored into `external/` (`include/` + `lib/`) so the build ha
 │   └── lib/              # libglfw3.a + Vulkan Validation Layers
 └── notes.txt             # working notes on Vulkan concepts
 ```
+
+`external/` is gitignored; `./run.sh -i` regenerates it.
 
 ## Requirements
 
@@ -48,13 +50,22 @@ Dependencies are vendored into `external/` (`include/` + `lib/`) so the build ha
 ```
 
 Compilation produces `a.out` in the project root. `-r` runs it with
-`VK_ADD_LAYER_PATH` pointing at `external/lib` (for the vendored validation layers).
+`VK_ADD_LAYER_PATH` pointing at `external/lib` (for the vendored validation
+layers) and deletes `a.out` afterwards. The build defines
+`VULKAN_HPP_NO_STRUCT_CONSTRUCTORS` and targets Vulkan API 1.4.
 
 ## Status
 
-Early days. `main.cpp` currently just imports the Vulkan module and returns. The
-roadmap follows the tutorial: instance → physical/logical device → queues →
-swapchain → dynamic rendering → graphics pipeline.
+Window and instance setup are working:
+
+- GLFW window creation (no client API) and an event loop
+- `vk::raii::Instance` created with the WSI extensions reported by GLFW
+- Required instance extensions and validation layer are verified against what
+  the loader/driver actually supports before creation, with clear errors
+- Debug utils messenger printing validation warnings/errors to stderr
+
+Next up, following the tutorial: physical/logical device → queues → swapchain →
+dynamic rendering → graphics pipeline.
 
 See `notes.txt` for concept notes and `run.sh` for the exact build flags.
 
