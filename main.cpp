@@ -201,12 +201,10 @@ class HelloTriangleApplication{
 
             auto features = pd.getFeatures2<vk::PhysicalDeviceFeatures2,
                  vk::PhysicalDeviceVulkan11Features,
-                 vk::PhysicalDeviceVulkan13Features,
-                 vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>(); //Extended dynamic state was promoted to Vulkan 1.3 core but Khronos kept the original *EXT struct instead of adding the flag to PhysicalDeviceVulkan13Features.
+                 vk::PhysicalDeviceVulkan13Features>();
             
             bool supportsRequiredFeatures = features.get<vk::PhysicalDeviceVulkan11Features>().shaderDrawParameters && //Allows for exposing built-in draw metadata variables inside shaders
-                features.get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering &&
-                features.get<vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT>().extendedDynamicState; //Allows for a few more fields from pipeline object to be mutable
+                features.get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering;
 
             return supportsVulkan14 && supportsGraphics && supportsRequiredExtensions && supportsRequiredFeatures;
         }
