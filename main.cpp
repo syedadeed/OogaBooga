@@ -76,7 +76,7 @@ class HelloTriangleApplication{
             std::uint32_t requiredWSIExtensionsCount = 0;
             auto requiredWSIExtensions = glfwGetRequiredInstanceExtensions(&requiredWSIExtensionsCount); //Just provides official instance level vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
 
-            std::vector requiredExtensions(requiredWSIExtensions, requiredWSIExtensions + requiredWSIExtensionsCount);
+            auto requiredExtensions = std::vector(requiredWSIExtensions, requiredWSIExtensions + requiredWSIExtensionsCount);
             if(debugMode){
                 requiredExtensions.push_back(vk::EXTDebugUtilsExtensionName);
             }
