@@ -2,7 +2,7 @@
 
 compile(){
     clang++ \
-        main.cpp external/include/vulkan/vulkan.cppm \
+        main.cpp external/include/vulkan/vulkan.cppm app/* \
         -std=c++23 \
         -stdlib=libc++ \
         -fmodules-driver \
