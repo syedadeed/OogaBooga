@@ -20,13 +20,17 @@ Dependencies are vendored into `external/` (`include/` + `lib/`) so the build ha
 
 ```
 .
-├── main.cpp              # entry point
-├── run.sh                # build / run / dependency helper
-├── compile_commands.json # generated clangd / language server database
+├── main.cpp                  # entry point
+├── run.sh                    # build / run / dependency helper
+├── compile_commands.json     # generated clangd / language server database
+├── app/
+│   ├── app.cppm              # exported `app` module: App class, GLFW guard
+│   ├── instance.cpp          # instance creation, extension/layer checks, debug messenger
+│   └── physical_device.cpp   # physical device enumeration and suitability checks
 ├── external/
-│   ├── include/          # Vulkan-Headers, GLFW, VMA
-│   └── lib/              # libglfw3.a + Vulkan Validation Layers
-└── notes.txt             # working notes on Vulkan concepts
+│   ├── include/              # Vulkan-Headers, GLFW, VMA
+│   └── lib/                  # libglfw3.a + Vulkan Validation Layers
+└── notes.txt                 # working notes on Vulkan concepts
 ```
 
 `external/` is gitignored; `./run.sh -i` regenerates it.
@@ -56,15 +60,19 @@ layers) and deletes `a.out` afterwards. The build defines
 
 ## Status
 
-Window and instance setup are working:
+Window, instance, and physical device selection are working:
 
 - GLFW window creation (no client API) and an event loop
 - `vk::raii::Instance` created with the WSI extensions reported by GLFW
 - Required instance extensions and validation layer are verified against what
   the loader/driver actually supports before creation, with clear errors
 - Debug utils messenger printing validation warnings/errors to stderr
+- Physical devices are enumerated and listed; the user picks one from stdin
+- The selected device is checked for Vulkan 1.4, a graphics queue, the
+  swapchain extension, and the required features (`shaderDrawParameters`,
+  `dynamicRendering`) before being accepted
 
-Next up, following the tutorial: physical/logical device → queues → swapchain →
+Next up, following the tutorial: logical device → queues → swapchain →
 dynamic rendering → graphics pipeline.
 
 See `notes.txt` for concept notes and `run.sh` for the exact build flags.
