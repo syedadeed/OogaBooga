@@ -79,4 +79,4 @@ See `notes.txt` for concept notes and `run.sh` for the exact build flags.
 
 Works on my machine (Arch Linux + Wayland); if you have a different stack, change things accordingly.
 
-Use `clice` for the LSP (the current release has a bug; use the latest pre-release).
+Use `clice` for the LSP.
