@@ -13,7 +13,7 @@ compile(){
 }
 
 run(){
-    VK_ADD_LAYER_PATH="$PWD/external/lib" ./a.out && rm a.out
+    APP_DEBUG_MODE=1 VK_ADD_LAYER_PATH="$PWD/external/lib" ./a.out && rm a.out
 }
 
 gen_cdb(){

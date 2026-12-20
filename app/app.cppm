@@ -14,7 +14,7 @@ extern "C" vk::Result glfwCreateWindowSurface(vk::Instance instance, GLFWwindow*
 
 std::uint32_t WIDTH  = 800;
 std::uint32_t HEIGHT = 600;
-bool debugMode = true;
+bool debugMode = std::getenv("APP_DEBUG_MODE") != nullptr;
 
 class GlfwGuard{
     public:
