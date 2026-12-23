@@ -62,7 +62,7 @@ void App::createInstance(){
         .ppEnabledExtensionNames = requiredExtensions.data()
     };
 
-    instance = vk::raii::Instance(context, instanceInfo);
+    instance = context.createInstance(instanceInfo);
 }
 
 void App::setupDebugMessenger(){
