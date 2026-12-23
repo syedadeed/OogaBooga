@@ -45,6 +45,8 @@ export class App{
         vk::raii::Instance instance = nullptr;
         vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr; //PS: you can have as many debugMessengers as you want
         vk::raii::PhysicalDevice physicalDevice = nullptr;
+        vk::raii::Device device = nullptr;
+        vk::raii::Queue graphicsQueue = nullptr;
 
         void initWindow(){
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
@@ -56,6 +58,7 @@ export class App{
             createInstance();
             setupDebugMessenger();
             pickPhysicalDevice();
+            createLogicalDevice();
         }
 
         void mainLoop(){
@@ -71,6 +74,8 @@ export class App{
         void setupDebugMessenger();
 
         void pickPhysicalDevice();
+
+        void createLogicalDevice();
 
         bool isDeviceSuitable(vk::raii::PhysicalDevice& pd);
 

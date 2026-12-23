@@ -87,3 +87,21 @@ the loader would either try to emulate and if it fails then icd2 just goes Undef
 Physical device "features"
 The features of a physical device are basically features you specify when getting a logical device from the physical device
 Features vs Extensions -> Extensions add new api surface in some sense while a feature is more like a binary switch for a capablity that already exists in the gpu
+
+queues and queue families are actual hardware entites
+
+you dont create them you just tell the gpu to allow you to use a certain number of queue and queue familes during logical device creation
+
+each queue family has its own scheduler sorta
+
+A queue is not thread safe, neither is a command pool btw
+command pools are created from queue familes, when you submit a command buffer you do have to specify the exact queue
+    even tho the command pool from which the command buffer was created is associated with a queue family not a queue
+
+for a multi threaded application give each thread its own command pool
+    So N threads rendering, N command pools all of them finally consolidate into one singular thread responsible for calling submit for each of those command buffers
+    since queues themselves are not thread safe either
+
+ofc you can have a compeletely seprate queue from a different queue family, create a command pool for it, for you compute work, same deal for transfer work
+
+QueuePriorities => assuming you chose one queue from queu family 1 and one queue from queue family 2, since they are independent QueuePrioritie param decieds which queue to prioritize when both queues are screaming for the same gpu resource
