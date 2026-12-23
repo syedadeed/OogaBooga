@@ -32,7 +32,7 @@ bool App::isDeviceSuitable(vk::raii::PhysicalDevice& pd){
             }
         );
 
-    const std::vector<char const*> requiredExtensions = {vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
+    const std::vector<const char*> requiredExtensions = {vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
 
     //Checking if the vulkan icd has implemented the extensions present in requiredExtensions
     auto supportedExtensions = pd.enumerateDeviceExtensionProperties();
