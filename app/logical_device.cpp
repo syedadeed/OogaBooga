@@ -12,7 +12,7 @@ void App::createLogicalDevice(){
     }
 
     std::vector<float> queuePriorities = {1.0f};
-    vk::DeviceQueueCreateInfo deviceQueueInfo = { //vk::DeviceQueueCreateInfo is for specifying the number of queues wanted from a single queue family
+    vk::DeviceQueueCreateInfo deviceQueueCI = { //vk::DeviceQueueCreateInfo is for specifying the number of queues wanted from a single queue family
         .queueFamilyIndex = graphicsIndex.value(),
         .queueCount = static_cast<std::uint32_t>(queuePriorities.size()),
         .pQueuePriorities = queuePriorities.data()
@@ -27,15 +27,15 @@ void App::createLogicalDevice(){
             {.dynamicRendering = true},
         };
 
-    vk::DeviceCreateInfo deviceInfo{
+    vk::DeviceCreateInfo deviceCI{
         .pNext = &featureChain.get<vk::PhysicalDeviceFeatures2>(),
         .queueCreateInfoCount = 1,
-        .pQueueCreateInfos = &deviceQueueInfo,
+        .pQueueCreateInfos = &deviceQueueCI,
         .enabledExtensionCount = static_cast<std::uint32_t>(requiredExtensions.size()),
         .ppEnabledExtensionNames = requiredExtensions.data()
     };
 
-    device = physicalDevice.createDevice(deviceInfo);
+    device = physicalDevice.createDevice(deviceCI);
 
     graphicsQueue = device.getQueue(graphicsIndex.value(), 0);
 }
