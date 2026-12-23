@@ -54,7 +54,7 @@ void App::createInstance(){
         }
     }
 
-    vk::InstanceCreateInfo instanceInfo{
+    vk::InstanceCreateInfo instanceCI{
         .pApplicationInfo = &appInfo,
         .enabledLayerCount = static_cast<std::uint32_t>(requiredLayers.size()),
         .ppEnabledLayerNames = requiredLayers.data(),
@@ -62,7 +62,7 @@ void App::createInstance(){
         .ppEnabledExtensionNames = requiredExtensions.data()
     };
 
-    instance = context.createInstance(instanceInfo);
+    instance = context.createInstance(instanceCI);
 }
 
 void App::setupDebugMessenger(){
@@ -80,13 +80,13 @@ void App::setupDebugMessenger(){
         vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation);
 
     //PS: you can set pUserData to this so that the debugCallback func can have access to members of this class
-    vk::DebugUtilsMessengerCreateInfoEXT debugUtilsMessengerInfo{
+    vk::DebugUtilsMessengerCreateInfoEXT debugUtilsMessengerCI{
         .messageSeverity = severityFlags,
         .messageType = messageTypeFlags,
         .pfnUserCallback = &debugCallback,
     };
 
-    debugMessenger = instance.createDebugUtilsMessengerEXT(debugUtilsMessengerInfo);
+    debugMessenger = instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCI);
 }
 
 vk::Bool32 App::debugCallback(
