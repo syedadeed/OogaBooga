@@ -51,7 +51,7 @@ export class App{
         void initWindow(){
             glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
             glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-            window = glfwCreateWindow(WIDTH, HEIGHT, "Fuck", nullptr, nullptr);
+            this->window = glfwCreateWindow(WIDTH, HEIGHT, "Fuck", nullptr, nullptr);
         }
 
         void initVulkan(){
@@ -62,7 +62,7 @@ export class App{
         }
 
         void mainLoop(){
-            while(!glfwWindowShouldClose(window)){
+            while(!glfwWindowShouldClose(this->window)){
                 glfwPollEvents();
             }
         }
