@@ -11,7 +11,7 @@ void App::createInstance(){
         .applicationVersion = vk::makeApiVersion(0, 1, 0, 0),
         .pEngineName = "No Engine", //This is about specifying if you are using engines like unity/unreal so driver can perform extra optimizations accordingly
         .engineVersion = vk::makeApiVersion(0, 1, 0, 0),
-        .apiVersion = apiVersion
+        .apiVersion = this->apiVersion
     };
 
     std::uint32_t requiredWSIExtensionsCount = 0;
@@ -23,7 +23,7 @@ void App::createInstance(){
     }
     
     //Checking if the vulkan driver has implemented the extensions present in requiredExtensions
-    auto supportedExtensions = context.enumerateInstanceExtensionProperties(); //returns union of all instance level extensions implemented by vulkan loader and all vulkan icds present on the system
+    auto supportedExtensions = this->context.enumerateInstanceExtensionProperties(); //returns union of all instance level extensions implemented by vulkan loader and all vulkan icds present on the system
 
     for(auto& requiredExtension: requiredExtensions){
         auto notFound = std::ranges::none_of(
@@ -40,7 +40,7 @@ void App::createInstance(){
     const std::vector<char const*> requiredLayers = debugMode ? std::vector<const char*>{"VK_LAYER_KHRONOS_validation"} : std::vector<const char*>{};
 
     //Checking if the vulkan driver has implemented the layers present in requiredLayers
-    auto supportedLayers = context.enumerateInstanceLayerProperties(); //returns all instance level layers whose implementation exists on the system
+    auto supportedLayers = this->context.enumerateInstanceLayerProperties(); //returns all instance level layers whose implementation exists on the system
 
     for(auto& requiredLayer: requiredLayers){
         auto notFound = std::ranges::none_of(
@@ -62,7 +62,7 @@ void App::createInstance(){
         .ppEnabledExtensionNames = requiredExtensions.data()
     };
 
-    instance = context.createInstance(instanceCI);
+    this->instance = this->context.createInstance(instanceCI);
 }
 
 void App::setupDebugMessenger(){
@@ -86,7 +86,7 @@ void App::setupDebugMessenger(){
         .pfnUserCallback = &debugCallback,
     };
 
-    debugMessenger = instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCI);
+    this->debugMessenger = this->instance.createDebugUtilsMessengerEXT(debugUtilsMessengerCI);
 }
 
 vk::Bool32 App::debugCallback(

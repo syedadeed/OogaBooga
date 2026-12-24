@@ -2,7 +2,7 @@ module app;
 
 void App::createLogicalDevice(){
     std::optional<std::uint32_t> graphicsIndex;
-    for(auto [i, qfp]: std::views::enumerate(physicalDevice.getQueueFamilyProperties())){
+    for(auto [i, qfp]: std::views::enumerate(this->physicalDevice.getQueueFamilyProperties())){
         if((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}){
             graphicsIndex = static_cast<std::uint32_t>(i);
             break;
@@ -35,7 +35,7 @@ void App::createLogicalDevice(){
         .ppEnabledExtensionNames = requiredExtensions.data()
     };
 
-    device = physicalDevice.createDevice(deviceCI);
+    this->device = this->physicalDevice.createDevice(deviceCI);
 
-    graphicsQueue = device.getQueue(graphicsIndex.value(), 0);
+    this->graphicsQueue = this->device.getQueue(graphicsIndex.value(), 0);
 }

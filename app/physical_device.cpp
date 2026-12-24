@@ -1,7 +1,7 @@
 module app;
 
 void App::pickPhysicalDevice(){
-    auto physicalDevices = instance.enumeratePhysicalDevices();
+    auto physicalDevices = this->instance.enumeratePhysicalDevices();
     if(physicalDevices.empty()){
         throw std::runtime_error("No GPUs with vulkan support");
     }
@@ -16,13 +16,13 @@ void App::pickPhysicalDevice(){
         throw std::runtime_error("GPU is not good enough fuck off :)");
     }
 
-    physicalDevice = physicalDevices.at(pdIdx);
+    this->physicalDevice = physicalDevices.at(pdIdx);
 }
 
 bool App::isDeviceSuitable(vk::raii::PhysicalDevice& pd){
     //VkPhysicalDeviceProperties is pre 1.1 era struct, the modern replacement is VkPhysicalDeviceProperties2 which has pnext and stype fields, similar story for VkPhysicalDevicefeatures, VkQueueFamilyProperties
 
-    bool supportsVulkan14 = pd.getProperties().apiVersion >= apiVersion;
+    bool supportsVulkan14 = pd.getProperties().apiVersion >= this->apiVersion;
 
     //PS: Any family supporting graphics or compute implicitly supports transfer operations
     bool supportsGraphics = std::ranges::any_of(
