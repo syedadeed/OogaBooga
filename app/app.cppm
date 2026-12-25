@@ -8,7 +8,6 @@ export module app;
 import std;
 import vulkan;
 
-//TODO: move this func def to the file which is actually using this func
 //This is the only glfw function which depends on c vulkan header definitions, so instead i declared it myself rather than letting glfw pollute my file with c vulkan definitions.
 extern "C" vk::Result glfwCreateWindowSurface(vk::Instance instance, GLFWwindow* window, const vk::AllocationCallbacks* allocator, vk::SurfaceKHR* surface);
 
@@ -44,6 +43,7 @@ export class App{
         vk::raii::Context context;
         vk::raii::Instance instance = nullptr;
         vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr; //PS: you can have as many debugMessengers as you want
+        vk::raii::SurfaceKHR surface = nullptr;
         vk::raii::PhysicalDevice physicalDevice = nullptr;
         vk::raii::Device device = nullptr;
         vk::raii::Queue graphicsQueue = nullptr;
@@ -57,6 +57,7 @@ export class App{
         void initVulkan(){
             createInstance();
             setupDebugMessenger();
+            createSurface();
             pickPhysicalDevice();
             createLogicalDevice();
         }
@@ -72,6 +73,14 @@ export class App{
         void createInstance();
 
         void setupDebugMessenger();
+
+        void createSurface(){
+            vk::SurfaceKHR _surface;
+            if(glfwCreateWindowSurface(this->instance, this->window, nullptr, &_surface) != vk::Result::eSuccess){
+                throw std::runtime_error("failed to create window surface!");
+            }
+            this->surface = vk::raii::SurfaceKHR(instance, _surface);
+        }
 
         void pickPhysicalDevice();
 

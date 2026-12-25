@@ -3,12 +3,12 @@ module app;
 void App::createLogicalDevice(){
     std::optional<std::uint32_t> graphicsIndex;
     for(auto [i, qfp]: std::views::enumerate(this->physicalDevice.getQueueFamilyProperties())){
-        if((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}){
+        if(((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}) && this->physicalDevice.getSurfaceSupportKHR(i, this->surface)){
             graphicsIndex = static_cast<std::uint32_t>(i);
             break;
         }
     }if(!graphicsIndex.has_value()){
-        throw std::runtime_error("Failed to find a graphics queue family");
+        throw std::runtime_error("Could not find a queue supporting both graphics and present");
     }
 
     std::vector<float> queuePriorities = {1.0f};

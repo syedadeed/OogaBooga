@@ -105,3 +105,15 @@ for a multi threaded application give each thread its own command pool
 ofc you can have a compeletely seprate queue from a different queue family, create a command pool for it, for you compute work, same deal for transfer work
 
 QueuePriorities => assuming you chose one queue from queu family 1 and one queue from queue family 2, since they are independent QueuePrioritie param decieds which queue to prioritize when both queues are screaming for the same gpu resource
+
+Surface is the part of window which is responsible for taking an image and presenting it
+WSI extensions were enabled when creating the instance
+there are three core extensions to give a fuck about in WSI
+    VK_KHR_surface -> provides a platform agnostic handle to the surface, so you can query stuff about the surface irrespective of the platform
+    VK_KHR_wayland_surface -> wraps the platform specific objects like wl_surface and stuff
+        VK_KHR_surface depends on creation of its platform specific counterpart(eg VK_KHR_wayland_surface) which is taken care by glfw btw
+    VK_KHR_swapchain -> responsible for mngmnt of vkImages that get presented via the surface
+
+btw presentation is also technically a queue flag just like compute graphics etc
+    but its not in the core flags cuz its platform dependent 
+    so we need to check if our graphics queue we selected also has presentation support or not seprately
