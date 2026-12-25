@@ -79,7 +79,7 @@ export class App{
             if(glfwCreateWindowSurface(this->instance, this->window, nullptr, &_surface) != vk::Result::eSuccess){
                 throw std::runtime_error("failed to create window surface!");
             }
-            this->surface = vk::raii::SurfaceKHR(instance, _surface);
+            this->surface = vk::raii::SurfaceKHR(this->instance, _surface);
         }
 
         void pickPhysicalDevice();
