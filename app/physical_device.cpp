@@ -25,12 +25,13 @@ bool App::isDeviceSuitable(vk::raii::PhysicalDevice& pd){
     bool supportsVulkan14 = pd.getProperties().apiVersion >= this->apiVersion;
 
     //PS: Any family supporting graphics or compute implicitly supports transfer operations
-    bool supportsGraphics = std::ranges::any_of(
-            pd.getQueueFamilyProperties(),
-            [](auto& qfp){
-                return (qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{};
-            }
-        );
+    bool supportsGraphicsAndPresent = false;
+    for(auto [i, qfp]: std::views::enumerate(pd.getQueueFamilyProperties())){
+        if(((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}) && pd.getSurfaceSupportKHR(i, this->surface)){
+            supportsGraphicsAndPresent = true;
+            break;
+        }
+    }
 
     const std::vector<const char*> requiredExtensions = {vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
 
@@ -58,5 +59,5 @@ bool App::isDeviceSuitable(vk::raii::PhysicalDevice& pd){
     bool supportsRequiredFeatures = features.get<vk::PhysicalDeviceVulkan11Features>().shaderDrawParameters && //Allows for exposing built-in draw metadata variables inside shaders
         features.get<vk::PhysicalDeviceVulkan13Features>().dynamicRendering;
 
-    return supportsVulkan14 && supportsGraphics && supportsRequiredExtensions && supportsRequiredFeatures;
+    return supportsVulkan14 && supportsGraphicsAndPresent && supportsRequiredExtensions && supportsRequiredFeatures;
 }
