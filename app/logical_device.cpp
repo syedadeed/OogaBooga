@@ -4,7 +4,7 @@ void App::createLogicalDevice(){
     std::optional<std::uint32_t> graphicsIndex;
     for(auto [i, qfp]: std::views::enumerate(this->physicalDevice.getQueueFamilyProperties())){
         if(((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}) && this->physicalDevice.getSurfaceSupportKHR(i, this->surface)){
-            graphicsIndex = static_cast<std::uint32_t>(i);
+            graphicsIndex = i;
             break;
         }
     }if(!graphicsIndex.has_value()){

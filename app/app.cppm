@@ -76,6 +76,7 @@ export class App{
 
         void createSurface(){
             vk::SurfaceKHR _surface;
+            //PS: the raii varients of the data types gets automatically converted to their non raii form when needed
             if(glfwCreateWindowSurface(this->instance, this->window, nullptr, &_surface) != vk::Result::eSuccess){
                 throw std::runtime_error("failed to create window surface!");
             }
