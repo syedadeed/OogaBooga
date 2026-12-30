@@ -1,27 +1,27 @@
 module app;
 
 void App::createLogicalDevice(){
-    std::optional<std::uint32_t> graphicsIndex;
+    std::optional<std::uint32_t> graphicsIndex{};
     for(auto [i, qfp]: std::views::enumerate(this->physicalDevice.getQueueFamilyProperties())){
         if(((qfp.queueFlags & vk::QueueFlagBits::eGraphics) != vk::QueueFlags{}) && this->physicalDevice.getSurfaceSupportKHR(i, this->surface)){
             graphicsIndex = i;
             break;
         }
     }if(!graphicsIndex.has_value()){
-        throw std::runtime_error("Could not find a queue supporting both graphics and present");
+        throw std::runtime_error{"Could not find a queue supporting both graphics and present"};
     }
 
-    std::vector<float> queuePriorities = {1.0f};
-    vk::DeviceQueueCreateInfo deviceQueueCI = { //vk::DeviceQueueCreateInfo is for specifying the number of queues wanted from a single queue family
+    std::vector<float> queuePriorities{1.0f};
+    vk::DeviceQueueCreateInfo deviceQueueCI{ //vk::DeviceQueueCreateInfo is for specifying the number of queues wanted from a single queue family
         .queueFamilyIndex = graphicsIndex.value(),
         .queueCount = static_cast<std::uint32_t>(queuePriorities.size()),
         .pQueuePriorities = queuePriorities.data()
     };
 
-    const std::vector<const char*> requiredExtensions = {vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
+    const std::vector<const char*> requiredExtensions{vk::KHRSwapchainExtensionName}; //These are Device level extensions btw
 
     vk::StructureChain<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceVulkan13Features>
-        featureChain = {
+        featureChain{
             {},
             {.shaderDrawParameters = true},
             {.dynamicRendering = true},

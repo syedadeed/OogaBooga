@@ -14,43 +14,43 @@ void App::createInstance(){
         .apiVersion = this->apiVersion
     };
 
-    std::uint32_t requiredWSIExtensionsCount = 0;
-    auto requiredWSIExtensions = glfwGetRequiredInstanceExtensions(&requiredWSIExtensionsCount); //Just provides official instance level vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
+    std::uint32_t requiredWSIExtensionsCount{0};
+    auto requiredWSIExtensions{glfwGetRequiredInstanceExtensions(&requiredWSIExtensionsCount)}; //Just provides official instance level vulkan WSI extension names(VK_KHR_surface and VK_KHR_wayland_surface for wayland linux)
 
-    auto requiredExtensions = std::vector(requiredWSIExtensions, requiredWSIExtensions + requiredWSIExtensionsCount);
+    std::vector<const char*> requiredExtensions{requiredWSIExtensions, requiredWSIExtensions+requiredWSIExtensionsCount};
     if(debugMode){
         requiredExtensions.push_back(vk::EXTDebugUtilsExtensionName);
     }
     
     //Checking if the vulkan driver has implemented the extensions present in requiredExtensions
-    auto supportedExtensions = this->context.enumerateInstanceExtensionProperties(); //returns union of all instance level extensions implemented by vulkan loader and all vulkan icds present on the system
+    auto supportedExtensions{this->context.enumerateInstanceExtensionProperties()}; //returns union of all instance level extensions implemented by vulkan loader and all vulkan icds present on the system
 
     for(auto& requiredExtension: requiredExtensions){
-        auto notFound = std::ranges::none_of(
+        auto notFound{std::ranges::none_of(
                 supportedExtensions,
                 [requiredExtension](auto& supportedExtension){
                     return std::strcmp(supportedExtension.extensionName, requiredExtension) == 0;
                 }
-            );
+            )};
         if(notFound){
-            throw std::runtime_error("Required instance level extension not supported: " + std::string(requiredExtension));
+            throw std::runtime_error{"Required instance level extension not supported: " + std::string{requiredExtension}};
         }
     }
 
-    const std::vector<char const*> requiredLayers = debugMode ? std::vector<const char*>{"VK_LAYER_KHRONOS_validation"} : std::vector<const char*>{};
+    const std::vector<char const*> requiredLayers{debugMode ? std::vector<const char*>{"VK_LAYER_KHRONOS_validation"} : std::vector<const char*>{}};
 
     //Checking if the vulkan driver has implemented the layers present in requiredLayers
-    auto supportedLayers = this->context.enumerateInstanceLayerProperties(); //returns all instance level layers whose implementation exists on the system
+    auto supportedLayers{this->context.enumerateInstanceLayerProperties()}; //returns all instance level layers whose implementation exists on the system
 
     for(auto& requiredLayer: requiredLayers){
-        auto notFound = std::ranges::none_of(
+        auto notFound{std::ranges::none_of(
                 supportedLayers,
                 [requiredLayer](auto& supportedLayer){
                     return std::strcmp(supportedLayer.layerName, requiredLayer) == 0;
                 }
-            );
+            )};
         if(notFound){
-            throw std::runtime_error("Required instance level layer not supported: " + std::string(requiredLayer));
+            throw std::runtime_error{"Required instance level layer not supported: " + std::string{requiredLayer}};
         }
     }
 
@@ -69,15 +69,15 @@ void App::setupDebugMessenger(){
     if(!debugMode) return;
 
     //eInfo and eVerbose has been left out
-    vk::DebugUtilsMessageSeverityFlagsEXT severityFlags(
+    vk::DebugUtilsMessageSeverityFlagsEXT severityFlags{
         vk::DebugUtilsMessageSeverityFlagBitsEXT::eWarning |
-        vk::DebugUtilsMessageSeverityFlagBitsEXT::eError);
+        vk::DebugUtilsMessageSeverityFlagBitsEXT::eError};
 
     //No message type has been left out
-    vk::DebugUtilsMessageTypeFlagsEXT messageTypeFlags(
+    vk::DebugUtilsMessageTypeFlagsEXT messageTypeFlags{
         vk::DebugUtilsMessageTypeFlagBitsEXT::eGeneral |
         vk::DebugUtilsMessageTypeFlagBitsEXT::ePerformance |
-        vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation);
+        vk::DebugUtilsMessageTypeFlagBitsEXT::eValidation};
 
     //PS: you can set pUserData to this so that the debugCallback func can have access to members of this class
     vk::DebugUtilsMessengerCreateInfoEXT debugUtilsMessengerCI{
